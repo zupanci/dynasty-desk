@@ -14,7 +14,7 @@
   --fg:#e7ecf1; --muted:#8e9bab; --accent:#e9b949; --accent-ink:#1a1304; --accent-soft:rgba(233,185,73,.14);
   --qb:#ff2a6d; --rb:#00ceb8; --wr:#58a7ff; --te:#ffae58; --k:#bd66ff; --def:#8a99ad; --idp:#c7a0ff;
   --good:#39d98a; --bad:#ff5e5e;
-  --t-sell:#ff9966; --t-buy:#39d98a; --t-picks:#58a7ff; --t-lineup:#ff5e5e; --t-taxi:#bd66ff; --t-cut:#8a99ad; --t-waiver:#e9b949; --t-watch:#c7a0ff;
+  --t-sell:#ff9966; --t-buy:#39d98a; --t-picks:#58a7ff; --t-lineup:#ff5e5e; --t-taxi:#bd66ff; --t-cut:#8a99ad; --t-waiver:#e9b949; --t-watch:#c7a0ff; --t-roster:#4fd1c5;
   --display:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
   --body:"Barlow","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -24,13 +24,13 @@
   :root:not([data-theme="dark"]){
     --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e9edf2; --line:#d5dce4; --line-strong:#b9c3cf;
     --fg:#151b22; --muted:#5d6a78; --accent:#b4820a; --accent-ink:#ffffff; --accent-soft:rgba(180,130,10,.12);
-    --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; color-scheme:light;
+    --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; --t-roster:#1a9e93; color-scheme:light;
   }
 }
 :root[data-theme="light"]{
   --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e9edf2; --line:#d5dce4; --line-strong:#b9c3cf;
   --fg:#151b22; --muted:#5d6a78; --accent:#b4820a; --accent-ink:#ffffff; --accent-soft:rgba(180,130,10,.12);
-  --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; color-scheme:light;
+  --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; --t-roster:#1a9e93; color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -93,7 +93,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
 .rec{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--rc,var(--line-strong));border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .rec[data-type=SELL]{--rc:var(--t-sell)} .rec[data-type=BUY]{--rc:var(--t-buy)} .rec[data-type=PICKS]{--rc:var(--t-picks)}
-.rec[data-type=LINEUP]{--rc:var(--t-lineup)} .rec[data-type=TAXI]{--rc:var(--t-taxi)} .rec[data-type=CUT]{--rc:var(--t-cut)} .rec[data-type=WAIVER]{--rc:var(--t-waiver)} .rec[data-type=WATCH]{--rc:var(--t-watch)}
+.rec[data-type=LINEUP]{--rc:var(--t-lineup)} .rec[data-type=TAXI]{--rc:var(--t-taxi)} .rec[data-type=CUT]{--rc:var(--t-cut)} .rec[data-type=WAIVER]{--rc:var(--t-waiver)} .rec[data-type=WATCH]{--rc:var(--t-watch)} .rec[data-type=ROSTER]{--rc:var(--t-roster)}
 .rec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rtype{font:600 10px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:3px;background:var(--rc);color:#0f141a}
 .rhead{font-weight:600;font-size:15px;flex:1;min-width:0}
@@ -107,7 +107,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .chip[data-type][aria-pressed=true],.chip[data-pos][aria-pressed=true]{color:#0f141a;border-color:transparent}
 .chip[data-type=SELL][aria-pressed=true]{background:var(--t-sell)} .chip[data-type=BUY][aria-pressed=true]{background:var(--t-buy)}
 .chip[data-type=PICKS][aria-pressed=true]{background:var(--t-picks)} .chip[data-type=LINEUP][aria-pressed=true]{background:var(--t-lineup)}
-.chip[data-type=TAXI][aria-pressed=true]{background:var(--t-taxi)} .chip[data-type=CUT][aria-pressed=true]{background:var(--t-cut)} .chip[data-type=WAIVER][aria-pressed=true]{background:var(--t-waiver)} .chip[data-type=WATCH][aria-pressed=true]{background:var(--t-watch)}
+.chip[data-type=TAXI][aria-pressed=true]{background:var(--t-taxi)} .chip[data-type=CUT][aria-pressed=true]{background:var(--t-cut)} .chip[data-type=WAIVER][aria-pressed=true]{background:var(--t-waiver)} .chip[data-type=WATCH][aria-pressed=true]{background:var(--t-watch)} .chip[data-type=ROSTER][aria-pressed=true]{background:var(--t-roster)}
 .chip[data-pos=QB][aria-pressed=true]{background:var(--qb)} .chip[data-pos=RB][aria-pressed=true]{background:var(--rb)}
 .chip[data-pos=WR][aria-pressed=true]{background:var(--wr)} .chip[data-pos=TE][aria-pressed=true]{background:var(--te)}
 .chip[data-pos=K][aria-pressed=true]{background:var(--k)} .chip[data-pos=DEF][aria-pressed=true]{background:var(--def)} .chip[data-pos=IDP][aria-pressed=true]{background:var(--idp)}
@@ -311,7 +311,7 @@ const INJ={Questionable:'Q',Doubtful:'D',Out:'O',IR:'IR',PUP:'PUP',Sus:'SUS',NA:
 const injTxt=s=>INJ[s]||s;
 const OUT_STATUS=new Set(['Out','IR','Doubtful','PUP','Sus','NA','DNR']);
 const LONG_OUT=new Set(['IR','Out','PUP','NA','DNR']);
-const REC_TYPES=['LINEUP','SELL','BUY','PICKS','WAIVER','TAXI','WATCH','CUT'];
+const REC_TYPES=['LINEUP','SELL','BUY','PICKS','WAIVER','TAXI','ROSTER','WATCH','CUT'];
 /* Counterparty intel, keyed by Sleeper username or team name (lowercase). Edit freely. */
 const INTEL={
   'jacknaf1':{who:'Jack',style:'whale',inactive:false,note:'Win-now whale. Buys production, pays picks.',approach:'Lead with the player he gets, then ask for the 1st. Mention Nic only if Nic is actually in.'},
@@ -391,7 +391,7 @@ async function load(ev){
     const req={QB:0,RB:0,WR:0,TE:0,FLEX:0,SF:0};for(const s of rp){if(req[s]!=null)req[s]++;else if(s==='SUPER_FLEX')req.SF++;else if(/FLEX/.test(s))req.FLEX++;}
     const L={id:l.league_id,name:l.name,teams:l.total_rosters||rosters.length,req,
       sf:rp.includes('SUPER_FLEX')||rp.filter(x=>x==='QB').length>1,tep:(sc.bonus_rec_te||0)>0||(sc.rec_te!=null&&sc.rec_te>(sc.rec||0)),ppr:sc.rec??0,
-      idp:rp.some(x=>['DL','LB','DB','IDP_FLEX'].includes(x)),type:st.type??0,status:l.status||'',draftRounds:st.draft_rounds||0,taxiSlots:st.taxi_slots||0,
+      idp:rp.some(x=>['DL','LB','DB','IDP_FLEX'].includes(x)),type:st.type??0,status:l.status||'',draftRounds:st.draft_rounds||0,taxiSlots:st.taxi_slots||0,reserveSlots:st.reserve_slots||0,slots:rp.filter(x=>x!=='BN').length,
       deadline:st.trade_deadline??null,faab:st.waiver_type===2,budget:st.waiver_budget||0,playoffTeams:st.playoff_teams||0,
       myRid:mine.roster_id,tradedPicks:tp||[],otherLeagues:leaguesRaw.length-1,
       all:rosters.map(r=>({rid:r.roster_id,owner:r.owner_id,name:uname(r.owner_id),handle:uhandle(r.owner_id),players:r.players||[],starters:(r.starters||[]).filter(x=>x&&x!=='0'),taxi:r.taxi||[],reserve:r.reserve||[],
@@ -588,6 +588,49 @@ function buildRecs(c){
   for(const r of L.all){if(r.rid===me.rid||r.tier!=='INACTIVE')continue;const stuck=r.rows.filter(x=>(x.value||0)>=1500).sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,4);const outS=r.rows.filter(x=>x.slot==='START'&&LONG_OUT.has(x.inj));
     recs.push({type:'WATCH',pri:3,sortv:0,head:`${r.name} looks inactive`,num:`${rec(r)} · ${r.act.n} transactions in 3 weeks${outS.length?` · starting ${outS.map(x=>x.name+' ('+x.inj+')').join(', ')}`:''}`,
       why:`${r.intel&&r.intel.inactive?`${r.intel.who}: known inactive. `:''}Stuck assets on a dead roster: ${stuck.map(x=>x.name).join(', ')||'none of note'}. Don't send offers; do watch for forced cuts to fix an illegal lineup, and raise it with the commissioner if it affects the standings.`,rule:'Known inactive, or zero transactions in 3 weeks while starting an IR/Out player',conf:'MED'});}
+  // LINEUP: empty slot
+  {const empty=L.slots-me.starters.length;if(empty>0)recs.push({type:'LINEUP',pri:0,sortv:9999,head:`${empty} empty lineup slot${empty>1?'s':''}`,num:`${me.starters.length} of ${L.slots} starting slots filled`,why:`An empty slot is a zero. Fill it before kickoff, even with a bench body.`,conf:'HIGH'});}
+  // ROSTER: IR slot open while an injured player sits on the bench
+  if(L.reserveSlots>me.reserve.length){const open=L.reserveSlots-me.reserve.length;const cands=me.rows.filter(x=>x.slot==='BENCH'&&LONG_OUT.has(x.inj));
+    if(cands.length)recs.push({type:'ROSTER',pri:1,sortv:open,head:`${open} open IR slot${open>1?'s':''}, ${cands.length} injured on the bench`,num:cands.map(x=>`${x.name} (${x.pos}, ${x.inj})`).join(' · '),why:`Moving ${cands[0].name} to IR frees a roster spot for a stash at no cost. Sleeper only allows it while the tag is on, so do it now.`,conf:'HIGH'});}
+  // TAXI: promote a taxi player who outvalues a starter
+  if(hasVal)for(const t of me.rows.filter(x=>x.slot==='TAXI'&&!OUT_STATUS.has(x.inj)&&(x.value||0)>0)){const starters=me.rows.filter(x=>x.slot==='START'&&x.pos===t.pos).sort((a,b)=>(a.value||0)-(b.value||0));const weak=starters[0];
+    if(weak&&(t.value||0)>=1.3*(weak.value||0))recs.push({type:'TAXI',pri:2,sortv:t.value,head:`Promote ${t.name} off taxi?`,num:`taxi BV ${fmt(t.value)} vs ${weak.name} starting at ${fmt(weak.value)} · ${t.pos}`,why:`Dynasty value isn't a weekly projection, so check his snap share first. If he's playing, he belongs on the active roster; a taxi stash that outvalues your starter is production you're leaving on the shelf. Promotion is one-way.`,conf:'LOW'});}
+  // SELL / WATCH: the market is chasing your player
+  if(state.trending.length){const chase=state.trending.map(t=>({n:t.count,x:me.rows.find(r=>r.pid===t.player_id)})).filter(t=>t.x&&SKILL.includes(t.x.pos)).slice(0,3);
+    for(const t of chase){if(t.x.ra<=1&&(t.x.value||0)>=800)recs.push({type:'SELL',pri:2,sortv:t.n,head:`Sell into the hype: ${t.x.name}`,num:`+${fmt(t.n)} adds league-wide in 24h · ${t.x.pos} · age ${t.x.age} · BV ${fmt(t.x.value)} · RA ${t.x.ra.toFixed(2)}`,why:`All of Sleeper is adding him, so every contender in ${L.name} saw the same box score. A player at or past the age curve is never worth more than the week the whole market wants him. Ask for a pick, not a player.`,conf:'MED'});
+      else recs.push({type:'WATCH',pri:3,sortv:t.n,head:`Market is chasing ${t.x.name}`,num:`+${fmt(t.n)} adds league-wide in 24h · ${t.x.pos} · age ${t.x.age} · BV ${fmt(t.x.value)}`,why:`Core-age and trending. Hold, but expect offers; price him at 1.2× market if anyone asks, and say no to anything that isn't a 1st.`,conf:'LOW'});}}
+  // BUY: contender's unused youth
+  if(hasVal){const cands=[];for(const r of contenders)for(const x of r.rows)if((x.slot==='BENCH'||x.slot==='TAXI')&&x.ra>1&&(x.value||0)>=1500&&!LONG_OUT.has(x.inj))cands.push({x,r});
+    cands.sort((a,b)=>b.x.value-a.x.value).slice(0,3).forEach(({x,r})=>recs.push({type:'BUY',pri:2,sortv:x.value-2,head:`Buy ${x.name} off ${r.name}'s bench`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)} · RA 1.05${trendTxt(x)} · their ${x.slot.toLowerCase()}`,why:`${r.name} is ${rec(r)} and he isn't in their lineup, so he's doing nothing for their title run. Offer a vet who starts for them this week${r.holes.length?` (they're thin at ${r.holes.join(', ')})`:''}; contenders move bench youth for production at close to face value.`,conf:'MED'}));}
+  // PICKS: lucky contender, buy before the regression
+  {const half=Math.ceil(L.teams/2);others.filter(r=>r.recRank<=half&&r.pfRank>half&&r.ownNext1).sort((a,b)=>b.pfRank-a.pfRank).slice(0,2).forEach(r=>{const s=slotProj(L,r,Y1);
+    recs.push({type:'PICKS',pri:2,sortv:300+r.pfRank,head:`Buy ${r.name}'s ${Y1} 1st before the regression`,num:`${rec(r)} (#${r.recRank} by record) but #${r.pfRank} of ${L.teams} in points · market prices it as slot ${s.slot}`,why:`Winning with bottom-half scoring is luck, and luck regresses. They price their 1st as a late pick; the points say mid at best. Ask now, while the record makes them feel safe about it.`,conf:'MED'});});}
+  // PICKS: swap up
+  if(hasVal){const myFirsts=picksOwned(L,me.rid,1).map(p=>({p,s:slotProj(L,p.orig,p.year)})).filter(o=>o.s.label==='late');const my2nds=picksOwned(L,me.rid,2).filter(p=>p.round===2);
+    if(myFirsts.length&&my2nds.length){const give=myFirsts[0],sw=my2nds.sort((a,b)=>willLens(a)-willLens(b))[0];const targets=[];
+      for(const r of others)for(const p of picksOwned(L,r.rid,1)){const s=slotProj(L,p.orig,p.year);if(p.year===give.p.year&&s.label==='early')targets.push({r,p,s});}
+      targets.sort((a,b)=>a.s.slot-b.s.slot);const t=targets[0];
+      if(t){const wOut=willLens(give.p)+willLens(sw),wIn=willLens(t.p),tOut=theirLens(t.r,t.p,false),tIn=theirLens(t.r,give.p,true)+theirLens(t.r,sw,true);
+        recs.push({type:'PICKS',pri:2,sortv:200,head:`Swap up: ${give.p.name} + ${sw.name} for ${t.r.name}'s ${t.p.name}`,num:`your lens ${fmt(wOut)} → ${fmt(wIn)} (${pct(wIn,wOut)}) · their lens ${fmt(tOut)} → ${fmt(tIn)} (${pct(tIn,tOut)}) · target projects slot ${t.s.slot}, yours slot ${give.s.slot}`,why:`Two picks for one is consolidation, which a rebuild normally avoids, but the top of a class is where the hit rate lives. ${t.r.tier==='REBUILD'?`${t.r.name} is rebuilding and wants more tickets, not fewer, so volume is the pitch.`:`${t.r.name} may take the volume.`} ${wIn>=1.05*wOut&&tIn>=0.97*tOut?'Clears both lenses as is.':wIn>=1.05*wOut?`Clears your bar, but they'd read it as ${pct(tIn,tOut)}; expect to add a 3rd or a depth player.`:'Under your +5% bar on paper; only send it for a specific prospect you want.'}`,conf:'LOW'});}}}
+  // WATCH: your own pick
+  if(me.ownNext1){const s=slotProj(L,me,Y1);const behind=L.all.filter(r=>r.rid!==me.rid&&r.recRank>me.recRank).length;
+    recs.push({type:'WATCH',pri:3,sortv:0,head:`Your ${Y1} 1st projects slot ${s.slot}`,num:`${rec(me)} · #${me.recRank} of ${L.teams} by record · ${behind} team${behind===1?'':'s'} behind you`,why:`${tier==='REBUILD'?'Every loss from here is a draft slot. ':''}Draft order rule is unconfirmed (reverse standings, lottery, or max-PF). Confirm it before letting the slot drive a lineup decision.`,conf:'LOW'});}
+  // ROSTER: positional balance
+  if(hasVal){const kOf=pos=>L.req[pos]+(pos==='QB'?L.req.SF:0);
+    for(const pos of SKILL){const k=kOf(pos);if(!k||!med[pos])continue;const bar=0.75*med[pos];const startable=me.rows.filter(x=>x.pos===pos&&(x.value||0)>=bar&&!LONG_OUT.has(x.inj)).length;
+      if(startable>=k+3)recs.push({type:'ROSTER',pri:3,sortv:5,head:`${pos} surplus: ${startable} startable for ${k} slot${k>1?'s':''}`,num:`startable = BV ≥ 75% of the league's ${ord(k)}-starter median (${fmt(bar)})`,why:`Depth past the flex is trade currency, not insurance. Package the oldest of them for a pick or a young ${SKILL.filter(p=>p!==pos).join('/')}.`,conf:'LOW'});
+      else if(startable<k)recs.push({type:'ROSTER',pri:3,sortv:10,head:`${pos} deficit: ${startable} startable for ${k} slot${k>1?'s':''}`,num:`startable = BV ≥ 75% of the league's ${ord(k)}-starter median (${fmt(bar)})`,why:`You can't fill your own lineup at ${pos}. Fine for the standings in a rebuild, but it's where the waiver radar and injured-young buys should point.`,conf:'LOW'});}}
+  // ROSTER: format gaps
+  if(hasVal){if(L.sf){const yq=me.rows.filter(x=>x.pos==='QB'&&x.ra>1&&(x.value||0)>=1500);
+      if(yq.length<2){const targets=[];for(const r of others)for(const x of r.rows)if(x.pos==='QB'&&x.ra>1&&(x.value||0)>=1500&&x.slot!=='START')targets.push({x,r});targets.sort((a,b)=>b.x.value-a.x.value);
+        recs.push({type:'ROSTER',pri:2,sortv:50,head:`Superflex: ${yq.length} QB${yq.length===1?'':'s'} under 27 for a window that needs 2`,num:yq.length?`have: ${yq.map(x=>`${x.name} (${x.age})`).join(', ')}`:'no young QB with BV ≥ 1,500',why:`In SF, QBs under 27 are the scarcest asset and they don't come back to the market. ${targets.length?`Young QBs sitting on someone's bench: ${targets.slice(0,3).map(t=>`${t.x.name} (${t.r.name}, BV ${fmt(t.x.value)})`).join(', ')}.`:'None are on benches right now; pay up from your sell list.'}`,conf:'MED'});}}
+    if(L.tep){const yt=me.rows.filter(x=>x.pos==='TE'&&x.ra>1&&(x.value||0)>=1000);
+      if(!yt.length)recs.push({type:'ROSTER',pri:3,sortv:40,head:'TE premium with no young TE',num:'bonus_rec_te > 0 bumps young TEs a tier',why:'The format pays TEs and your window has none under 27. Rookie TEs run cheap in rounds 2–3, and contenders sit on backup TEs they never start.',conf:'LOW'});}}
+  // WAIVER: FAAB discipline
+  if(L.faab&&faabLeft!=null){const share=Math.round(faabLeft/(L.budget||1)*100);
+    if(!pd&&share<30)recs.push({type:'WAIVER',pri:2,sortv:1,head:`FAAB reserve breached: ${share}% left before the deadline`,num:`$${faabLeft} of $${L.budget}`,why:`The mandate holds 30% back until the trade deadline so the deadline-week breakout isn't someone else's. No vet rentals until week ${L.deadline??'?'} passes.`,conf:'HIGH'});
+    if(pd&&share>=40)recs.push({type:'WAIVER',pri:3,sortv:1,head:`$${faabLeft} FAAB unspent after the deadline`,num:`${share}% of budget${state.week?` · week ${state.week}`:''}`,why:`It doesn't carry over. Put it on young stashes and the next trending breakout, and overbid by a tier because contenders chase the same names in the playoffs.`,conf:'MED'});}
   // CUT
   if(hasVal){const dead=me.rows.filter(x=>x.slot==='BENCH'&&SKILL.includes(x.pos)&&(x.value==null||x.value<150)&&((x.age!=null&&x.age>=27)||(x.exp!=null&&x.exp>=3))).sort((a,b)=>(a.value||0)-(b.value||0));
     if(dead.length)recs.push({type:'CUT',pri:3,sortv:dead.length,head:`${dead.length} dead bench spot${dead.length>1?'s':''}`,num:dead.slice(0,4).map(x=>`${x.name} (${x.pos} ${x.age??'?'}, BV ${x.value==null?'unranked':fmt(x.value)})`).join(' · '),
@@ -600,7 +643,7 @@ function renderRecs(c){
   const show=recs.filter(r=>state.recFilter.has(r.type));const el=$('#recs');
   if(!recs.length)el.innerHTML=`<div class="rec"><span class="rhead">Nothing fires.</span><p class="rwhy">${c.hasVal?'No rule hit. The roster is shaped to its window; check back after Sunday.':'FantasyCalc values didn\'t load, so only lineup, taxi and waiver rules ran, and none fired.'}</p></div>`;
   else if(!show.length)el.innerHTML=`<div class="rec"><span class="rhead">All types filtered out.</span></div>`;
-  else el.innerHTML=show.map(r=>`<div class="rec" data-type="${r.type}"><div class="rec-top"><span class="rtype">${r.type}</span><span class="rhead">${esc(r.head)}</span><span class="rconf">${r.conf}</span></div><div class="rnum">${esc(r.num)}</div><p class="rwhy">${esc(r.why)}</p><div class="rrule">Rule: ${esc(r.rule)}</div></div>`).join('');
+  else el.innerHTML=show.map(r=>`<div class="rec" data-type="${r.type}"><div class="rec-top"><span class="rtype">${r.type}</span><span class="rhead">${esc(r.head)}</span><span class="rconf">${r.conf}</span></div><div class="rnum">${esc(r.num)}</div><p class="rwhy">${esc(r.why)}</p></div>`).join('');
   const pd=pastDeadline(c.L);
   $('#recNote').textContent=`${recs.length} action${recs.length===1?'':'s'} · week ${state.week??'?'} · window ${c.me.tier}${c.me.ovr?' (override)':''} · ${pd?'trade deadline passed':c.L.deadline?`deadline wk ${c.L.deadline}`:'no deadline set'}`;
 }
