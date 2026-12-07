@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one 1180px column. Sticky header (team, league, window) → tiles → recommendations → roster → league market (counterparty book) → draft capital. */
+/* Layout: one 1180px column. Sticky header (team, league, window) → tiles → recommendations → trade ideas → roster → league market (counterparty book) → draft capital. */
 :root{
   --bg:#0f141a; --surface:#161d25; --surface-2:#1f2832; --line:#2a3542; --line-strong:#3a4756;
   --fg:#e7ecf1; --muted:#8e9bab; --accent:#e9b949; --accent-ink:#1a1304; --accent-soft:rgba(233,185,73,.14);
   --qb:#ff2a6d; --rb:#00ceb8; --wr:#58a7ff; --te:#ffae58; --k:#bd66ff; --def:#8a99ad; --idp:#c7a0ff;
   --good:#39d98a; --bad:#ff5e5e;
-  --t-sell:#ff9966; --t-buy:#39d98a; --t-picks:#58a7ff; --t-lineup:#ff5e5e; --t-taxi:#bd66ff; --t-cut:#8a99ad; --t-waiver:#e9b949;
+  --t-sell:#ff9966; --t-buy:#39d98a; --t-picks:#58a7ff; --t-lineup:#ff5e5e; --t-taxi:#bd66ff; --t-cut:#8a99ad; --t-waiver:#e9b949; --t-watch:#c7a0ff;
   --display:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
   --body:"Barlow","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -24,13 +24,13 @@
   :root:not([data-theme="dark"]){
     --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e9edf2; --line:#d5dce4; --line-strong:#b9c3cf;
     --fg:#151b22; --muted:#5d6a78; --accent:#b4820a; --accent-ink:#ffffff; --accent-soft:rgba(180,130,10,.12);
-    --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; color-scheme:light;
+    --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; color-scheme:light;
   }
 }
 :root[data-theme="light"]{
   --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e9edf2; --line:#d5dce4; --line-strong:#b9c3cf;
   --fg:#151b22; --muted:#5d6a78; --accent:#b4820a; --accent-ink:#ffffff; --accent-soft:rgba(180,130,10,.12);
-  --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; color-scheme:light;
+  --good:#1f9d5f; --bad:#d64040; --t-sell:#e07030; --t-buy:#1f9d5f; --t-picks:#2f7fd6; --t-lineup:#d64040; --t-taxi:#8a4fd1; --t-cut:#6b7785; --t-waiver:#b4820a; --t-watch:#8a4fd1; color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -61,12 +61,14 @@ input[type=text],select{background:var(--surface);border:1px solid var(--line-st
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.primary:disabled{opacity:.6;cursor:progress}
 .btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.xs{height:24px;padding:0 8px;font-size:11px;font-family:var(--mono)}
 .status{width:100%;font:13px/1.3 var(--mono);color:var(--muted);min-height:1.3em}
 .status.err{color:var(--bad)}
 .tag{font:600 10px/1 var(--mono);letter-spacing:.06em;padding:3px 5px;border-radius:3px;border:1px solid var(--line-strong);color:var(--muted)}
 .tag.hi{border-color:var(--accent);color:var(--accent)}
+.tag.hot{border-color:var(--bad);color:var(--bad)}
 .tier{font:600 10px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:3px;border:1px solid transparent;cursor:pointer;background:var(--surface-2);color:var(--fg)}
-.tier.CONTEND{background:var(--t-buy);color:#0f141a} .tier.REBUILD{background:var(--t-sell);color:#0f141a} .tier.FRINGE{background:var(--surface-2);color:var(--fg);border-color:var(--line-strong)}
+.tier.CONTEND{background:var(--t-buy);color:#0f141a} .tier.REBUILD{background:var(--t-sell);color:#0f141a} .tier.FRINGE{background:var(--surface-2);color:var(--fg);border-color:var(--line-strong)} .tier.INACTIVE{background:transparent;color:var(--muted);border-color:var(--line-strong);text-decoration:line-through}
 .tier.ovr{box-shadow:0 0 0 2px var(--accent)}
 .tier.ro{cursor:default}
 
@@ -91,7 +93,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
 .rec{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--rc,var(--line-strong));border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .rec[data-type=SELL]{--rc:var(--t-sell)} .rec[data-type=BUY]{--rc:var(--t-buy)} .rec[data-type=PICKS]{--rc:var(--t-picks)}
-.rec[data-type=LINEUP]{--rc:var(--t-lineup)} .rec[data-type=TAXI]{--rc:var(--t-taxi)} .rec[data-type=CUT]{--rc:var(--t-cut)} .rec[data-type=WAIVER]{--rc:var(--t-waiver)}
+.rec[data-type=LINEUP]{--rc:var(--t-lineup)} .rec[data-type=TAXI]{--rc:var(--t-taxi)} .rec[data-type=CUT]{--rc:var(--t-cut)} .rec[data-type=WAIVER]{--rc:var(--t-waiver)} .rec[data-type=WATCH]{--rc:var(--t-watch)}
 .rec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rtype{font:600 10px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:3px;background:var(--rc);color:#0f141a}
 .rhead{font-weight:600;font-size:15px;flex:1;min-width:0}
@@ -105,13 +107,32 @@ section{display:flex;flex-direction:column;gap:12px}
 .chip[data-type][aria-pressed=true],.chip[data-pos][aria-pressed=true]{color:#0f141a;border-color:transparent}
 .chip[data-type=SELL][aria-pressed=true]{background:var(--t-sell)} .chip[data-type=BUY][aria-pressed=true]{background:var(--t-buy)}
 .chip[data-type=PICKS][aria-pressed=true]{background:var(--t-picks)} .chip[data-type=LINEUP][aria-pressed=true]{background:var(--t-lineup)}
-.chip[data-type=TAXI][aria-pressed=true]{background:var(--t-taxi)} .chip[data-type=CUT][aria-pressed=true]{background:var(--t-cut)} .chip[data-type=WAIVER][aria-pressed=true]{background:var(--t-waiver)}
+.chip[data-type=TAXI][aria-pressed=true]{background:var(--t-taxi)} .chip[data-type=CUT][aria-pressed=true]{background:var(--t-cut)} .chip[data-type=WAIVER][aria-pressed=true]{background:var(--t-waiver)} .chip[data-type=WATCH][aria-pressed=true]{background:var(--t-watch)}
 .chip[data-pos=QB][aria-pressed=true]{background:var(--qb)} .chip[data-pos=RB][aria-pressed=true]{background:var(--rb)}
 .chip[data-pos=WR][aria-pressed=true]{background:var(--wr)} .chip[data-pos=TE][aria-pressed=true]{background:var(--te)}
 .chip[data-pos=K][aria-pressed=true]{background:var(--k)} .chip[data-pos=DEF][aria-pressed=true]{background:var(--def)} .chip[data-pos=IDP][aria-pressed=true]{background:var(--idp)}
 .bar-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .bar-row .grow{flex:1}
 input.search{min-width:200px}
+
+/* trade ideas */
+.trades{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.trade{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.trade .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trade .who .nm{font:700 20px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.trade .who .edge{margin-left:auto;font:600 13px var(--mono);color:var(--good)}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.side .lbl{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.side .asset{display:flex;align-items:center;gap:6px;font-size:14px;flex-wrap:wrap}
+.side .asset .pmeta{font-size:11px}
+.deltas{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.deltas b{color:var(--fg);font-weight:600}
+.trade p{margin:0;font-size:14px;line-height:1.4}
+.trade .k{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px}
+.pitch{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:9px 11px;font-size:14px;line-height:1.45;white-space:pre-wrap;position:relative}
+.pitch .btn{position:absolute;top:6px;right:6px}
+.approach{font-size:13px;color:var(--muted)}
 
 /* tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
@@ -131,12 +152,13 @@ tbody tr.x.open{background:var(--accent-soft)}
 .pos{display:inline-block;font:600 11px/1 var(--mono);padding:4px 6px;border-radius:3px;color:#0f141a;min-width:34px;text-align:center}
 .pos[data-pos=QB]{background:var(--qb)} .pos[data-pos=RB]{background:var(--rb)} .pos[data-pos=WR]{background:var(--wr)}
 .pos[data-pos=TE]{background:var(--te)} .pos[data-pos=K]{background:var(--k)} .pos[data-pos=DEF]{background:var(--def)}
-.pos[data-pos=IDP]{background:var(--idp)} .pos[data-pos="?"]{background:var(--def)}
+.pos[data-pos=IDP]{background:var(--idp)} .pos[data-pos="?"]{background:var(--def)} .pos[data-pos=PICK]{background:var(--t-picks)}
 .inj{font:600 10px/1 var(--mono);color:var(--bad);border:1px solid var(--bad);border-radius:3px;padding:2px 4px;margin-left:6px;vertical-align:middle}
 .ra{font:600 11px/1 var(--mono);padding:3px 5px;border-radius:3px;border:1px solid var(--line-strong);color:var(--muted)}
 .ra.hot{color:var(--t-buy);border-color:var(--t-buy)} .ra.cold{color:var(--t-sell);border-color:var(--t-sell)}
 .slot{font:600 10px/1 var(--mono);padding:3px 5px;border-radius:3px;background:var(--surface-2);color:var(--muted)}
 .slot.START{background:var(--accent);color:var(--accent-ink)} .slot.TAXI{color:var(--wr);border:1px solid var(--wr)} .slot.IR{color:var(--bad);border:1px solid var(--bad)}
+.need{font:600 10px/1 var(--mono);padding:3px 5px;border-radius:3px;border:1px solid var(--bad);color:var(--bad);margin-right:3px}
 .trend{font-size:11px;margin-left:6px}
 .up{color:var(--good)} .dn{color:var(--bad)}
 .vbar{display:flex;align-items:center;gap:8px;min-width:160px}
@@ -160,7 +182,8 @@ tr.detail td{background:var(--bg);padding:10px 12px 14px 12px}
   input[type=text],select{min-width:110px;width:100%}
   form.ctl .field{flex:1}
   .tile .v{font-size:28px}
-  .recs{grid-template-columns:1fr}
+  .recs,.trades{grid-template-columns:1fr}
+  .sides{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion: no-preference){ .vbar .bar i{transition:width .3s ease} }
 </style>
@@ -187,11 +210,12 @@ tr.detail td{background:var(--bg);padding:10px 12px 14px 12px}
     <section id="emptySec">
       <div class="empty">
         <h2>What loads</h2>
-        <p>Your dynasty league on Sleeper, pulled live: all twelve rosters, traded picks, FAAB, the trade deadline, and Sleeper's trending adds. FantasyCalc dynasty values are laid over every player.</p>
+        <p>Your dynasty league on Sleeper, pulled live: all twelve rosters, traded picks, FAAB, the trade deadline, three weeks of transactions, and Sleeper's trending adds. FantasyCalc dynasty values are laid over every player and pick.</p>
         <ul>
-          <li><strong>Recommendations</strong> — sells (and who to shop them to), buys, pick moves, lineup fixes, taxi promotions, waiver stashes, cut candidates. Each names its rule.</li>
+          <li><strong>Recommendations</strong> — sells (and who to shop them to), buys, pick moves, lineup fixes, taxi promotions, waiver stashes, cut candidates, things to watch. Each names its rule.</li>
+          <li><strong>Trade ideas</strong> — offers that clear your bar by the widest margin while still looking fair through the other manager's lens: their window, their lineup holes, their injured starters, their pick inventory. Pitch and walk-away included.</li>
           <li><strong>Roster</strong> — every player with value, 30-day trend, slot, and the rebuild age adjustment.</li>
-          <li><strong>League market</strong> — the other eleven teams: record, roster value rank, window, aging starters, young core, and whether they still hold their next 1st. Click a team for their roster.</li>
+          <li><strong>League market</strong> — the other eleven teams: record, roster value rank, window, needs, activity, aging starters, young core, 1sts held. Click a team for their roster.</li>
           <li><strong>Draft capital</strong> — your picks by season and round, net of baseline.</li>
         </ul>
       </div>
@@ -207,6 +231,16 @@ tr.detail td{background:var(--bg);padding:10px 12px 14px 12px}
         <button type="button" class="btn sm" id="copyRecs">Copy recs (Markdown)</button>
       </div>
       <div class="recs" id="recs"></div>
+    </section>
+
+    <section id="tradesSec" hidden>
+      <div class="sec-head"><h2>Trade ideas</h2><span class="note" id="tradeNote"></span></div>
+      <div class="bar-row">
+        <span class="foot">Ranked by your RA-adjusted gain. "Their lens" scores the deal the way that manager would: production at face value and picks discounted for a contender, age-adjusted for a rebuilder. A deal shows only if it clears ≥ +5% for you and ≥ −3% for them.</span>
+        <span class="grow"></span>
+        <button type="button" class="btn sm" id="copyTrades">Copy trades (Markdown)</button>
+      </div>
+      <div class="trades" id="trades"></div>
     </section>
 
     <section id="rosterSec" hidden>
@@ -244,11 +278,11 @@ tr.detail td{background:var(--bg);padding:10px 12px 14px 12px}
     </section>
 
     <section id="marketSec" hidden>
-      <div class="sec-head"><h2>League market</h2><span class="note">Counterparty book. Click a team for their roster and picks.</span></div>
+      <div class="sec-head"><h2>League market</h2><span class="note">Counterparty book. Needs = lineup slots where their required starter is under 75% of the league median or out. Act = completed transactions in the last 3 weeks (trades in parentheses). Click a team for their roster and picks.</span></div>
       <div class="tbl-wrap">
         <table id="mkt">
           <thead><tr>
-            <th>Team</th><th class="num">Rec</th><th class="num">PF</th><th>Roster value</th><th class="num">Age</th><th>Window</th><th class="num" title="Starters with RA ≤ 0.90">Aging</th><th class="num" title="Players with RA 1.05 and value ≥ 2,000">Young core</th><th class="num" title="1st-round picks owned, next two drafts">1sts</th><th class="num">FAAB</th>
+            <th>Team</th><th class="num">Rec</th><th class="num">PF</th><th>Roster value</th><th class="num">Age</th><th>Window</th><th>Needs</th><th class="num">Act</th><th class="num" title="Starters with RA ≤ 0.90">Aging</th><th class="num" title="Players with RA 1.05 and value ≥ 2,000">Young</th><th class="num" title="1st-round picks owned, next two drafts">1sts</th><th class="num">FAAB</th>
           </tr></thead>
           <tbody id="mktBody"></tbody>
         </table>
@@ -269,13 +303,28 @@ const FC='https://api.fantasycalc.com/values/current';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'—':Math.round(n).toLocaleString();
+const pct=(a,b)=>b?`${a/b-1>=0?'+':''}${Math.round((a/b-1)*100)}%`:'—';
+const ord=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const IDP=new Set(['DL','LB','DB','DE','DT','OLB','ILB','CB','S','SS','FS','NT','EDGE']);
 const SKILL=['QB','RB','WR','TE'];
 const INJ={Questionable:'Q',Doubtful:'D',Out:'O',IR:'IR',PUP:'PUP',Sus:'SUS',NA:'NA',COV:'COV',DNR:'DNR'};
 const injTxt=s=>INJ[s]||s;
 const OUT_STATUS=new Set(['Out','IR','Doubtful','PUP','Sus','NA','DNR']);
-const REC_TYPES=['LINEUP','SELL','BUY','PICKS','WAIVER','TAXI','CUT'];
-const state={season:null,week:null,userId:null,username:null,L:null,players:null,vals:null,trending:[],sort:{key:'adj',dir:-1},pos:new Set(SKILL),q:'',recFilter:new Set(REC_TYPES),tierOvr:{},openTeam:null,recs:[]};
+const LONG_OUT=new Set(['IR','Out','PUP','NA','DNR']);
+const REC_TYPES=['LINEUP','SELL','BUY','PICKS','WAIVER','TAXI','WATCH','CUT'];
+/* Counterparty intel, keyed by Sleeper username or team name (lowercase). Edit freely. */
+const INTEL={
+  'jacknaf1':{who:'Jack',style:'whale',inactive:false,note:'Win-now whale. Buys production, pays picks.',approach:'Lead with the player he gets, then ask for the 1st. Mention Nic only if Nic is actually in.'},
+  'nichemken':{who:'Nic',style:'whale',note:'Win-now whale, same profile as Jack.',approach:'Same play as Jack. Run the two against each other when both are real.'},
+  'luketurn2':{who:'Luke Turner',style:'inactive',inactive:true,note:'Inactive, usually unresponsive.',approach:'Don\'t spend effort on offers. Watch for stuck assets and forced cuts.'},
+  'lukeoglesby':{who:'Luke Oglesby',note:'Profile unknown; read it off the table.',approach:'Standard: fair-looking opener, one sweetener in reserve.'},
+  'greames6':{who:'Gavin',note:'Complains about people tanking for picks.',approach:'Frame pick asks as retooling, never tanking. Lead with the player he gets.'},
+  'topgoy':{who:'Paul',style:'overpayer',note:'Known for bad moves.',approach:'Open at your ask, not a fair price. He bites on lopsided.'},
+  'tiger den athletics':{who:'Bryson',style:'lowballer',note:'Sends the worst trades in the league.',approach:'Expect a junk counter. Hold the line; never negotiate against yourself.'},
+  'jackboys':'jacknaf1',"'91 dan marino":'nichemken','slawbunnies':'lukeoglesby','tyson shoughdown':'greames6',"joe's boys":{who:'Joe',note:'Profile unknown.',approach:'Standard.'},
+};
+function intelFor(r){let i=INTEL[(r.handle||'').toLowerCase()]||INTEL[(r.name||'').toLowerCase()];if(typeof i==='string')i=INTEL[i];return i||null;}
+const state={season:null,week:null,userId:null,username:null,L:null,players:null,vals:null,pickVals:null,trending:[],activity:{},sort:{key:'adj',dir:-1},pos:new Set(SKILL),q:'',recFilter:new Set(REC_TYPES),tierOvr:{},openTeam:null,recs:[],trades:[]};
 try{state.tierOvr=JSON.parse(localStorage.getItem('dd_tiers')||'{}')||{};}catch(e){}
 
 function setStatus(msg,err){const el=$('#status');el.textContent=msg;el.classList.toggle('err',!!err);}
@@ -303,12 +352,16 @@ async function loadPlayers(){
 }
 async function loadValues(numQbs){
   try{const arr=await (await fetch(`${FC}?isDynasty=true&numQbs=${numQbs}&numTeams=12&ppr=1`)).json();
-    let max=0;for(const x of arr)if(x.value>max)max=x.value;const k=max?10000/max:1;const m={};
-    for(const x of arr){const sid=x.player&&x.player.sleeperId;if(!sid)continue;const v=Math.round(x.value*k);const t=x.trend30Day!=null?Math.round(x.trend30Day*k):null;
+    let max=0;for(const x of arr)if(x.value>max)max=x.value;const k=max?10000/max:1;const m={},pv={};
+    for(const x of arr){const sid=x.player&&x.player.sleeperId;const v=Math.round(x.value*k);
+      if(!sid){const nm=(x.player&&x.player.name)||'';let mm=nm.match(/(20\d\d)\D*(?:round|rd)\s*([1-4])/i)||nm.match(/(20\d\d)\s+(?:mid\s+)?([1-4])(?:st|nd|rd|th)/i);if(mm&&!/early|late/i.test(nm)){const key=mm[1]+'-'+mm[2];if(!pv[key]||v>pv[key])pv[key]=v;}continue;}
+      const t=x.trend30Day!=null?Math.round(x.trend30Day*k):null;
       m[sid]={v,r:x.overallRank,pr:x.positionRank,t,tp:(t!=null&&v-t>0)?t/(v-t):null};}
-    return m;}catch(e){return null;}
+    state.pickVals=Object.keys(pv).length?pv:null;return m;}catch(e){return null;}
 }
 async function loadTrending(){try{return await j(API+'/players/nfl/trending/add?lookback_hours=24&limit=50');}catch(e){return [];}}
+async function loadActivity(leagueId,week){const out={};if(week==null)return out;const weeks=[week,week-1,week-2].filter(w=>w>=1);
+  await Promise.all(weeks.map(async w=>{try{const tx=await j(`${API}/league/${leagueId}/transactions/${w}`);for(const t of tx||[]){if(t.status!=='complete')continue;for(const rid of t.roster_ids||[]){out[rid]=out[rid]||{n:0,trades:0};out[rid].n++;if(t.type==='trade')out[rid].trades++;}}}catch(e){}}));return out;}
 
 async function load(ev){
   if(ev)ev.preventDefault();
@@ -328,24 +381,27 @@ async function load(ev){
     const l=leagues.find(x=>x.league_id===saved)||leagues[0];
     try{localStorage.setItem('dd_league',l.league_id);}catch(e){}
     setStatus(`Loading ${l.name}…`);
-    const [rosters,users,tp]=await Promise.all([j(`${API}/league/${l.league_id}/rosters`),j(`${API}/league/${l.league_id}/users`),j(`${API}/league/${l.league_id}/traded_picks`)]);
+    const [rosters,users,tp,activity]=await Promise.all([j(`${API}/league/${l.league_id}/rosters`),j(`${API}/league/${l.league_id}/users`),j(`${API}/league/${l.league_id}/traded_picks`),loadActivity(l.league_id,state.week)]);
+    state.activity=activity;
     const mine=(rosters||[]).find(r=>r.owner_id===user.user_id||(r.co_owners||[]).includes(user.user_id));
     if(!mine)throw new Error(`${state.username} has no roster in ${l.name}.`);
     const rp=l.roster_positions||[],sc=l.scoring_settings||{},st=l.settings||{};
     const uname=uid=>{const u=(users||[]).find(x=>x.user_id===uid);return u?((u.metadata&&u.metadata.team_name)||u.display_name||'Team'):'Open team';};
     const uhandle=uid=>{const u=(users||[]).find(x=>x.user_id===uid);return u?u.display_name:'';};
-    const L={id:l.league_id,name:l.name,teams:l.total_rosters||rosters.length,
+    const req={QB:0,RB:0,WR:0,TE:0,FLEX:0,SF:0};for(const s of rp){if(req[s]!=null)req[s]++;else if(s==='SUPER_FLEX')req.SF++;else if(/FLEX/.test(s))req.FLEX++;}
+    const L={id:l.league_id,name:l.name,teams:l.total_rosters||rosters.length,req,
       sf:rp.includes('SUPER_FLEX')||rp.filter(x=>x==='QB').length>1,tep:(sc.bonus_rec_te||0)>0||(sc.rec_te!=null&&sc.rec_te>(sc.rec||0)),ppr:sc.rec??0,
       idp:rp.some(x=>['DL','LB','DB','IDP_FLEX'].includes(x)),type:st.type??0,status:l.status||'',draftRounds:st.draft_rounds||0,taxiSlots:st.taxi_slots||0,
       deadline:st.trade_deadline??null,faab:st.waiver_type===2,budget:st.waiver_budget||0,playoffTeams:st.playoff_teams||0,
       myRid:mine.roster_id,tradedPicks:tp||[],otherLeagues:leaguesRaw.length-1,
       all:rosters.map(r=>({rid:r.roster_id,owner:r.owner_id,name:uname(r.owner_id),handle:uhandle(r.owner_id),players:r.players||[],starters:(r.starters||[]).filter(x=>x&&x!=='0'),taxi:r.taxi||[],reserve:r.reserve||[],
-        w:r.settings?.wins||0,l:r.settings?.losses||0,t:r.settings?.ties||0,fpts:(r.settings?.fpts||0)+((r.settings?.fpts_decimal||0)/100),faabUsed:r.settings?.waiver_budget_used||0,waiverPos:r.settings?.waiver_position??null}))};
+        w:r.settings?.wins||0,l:r.settings?.losses||0,t:r.settings?.ties||0,fpts:(r.settings?.fpts||0)+((r.settings?.fpts_decimal||0)/100),faabUsed:r.settings?.waiver_budget_used||0,waiverPos:r.settings?.waiver_position??null,
+        act:(activity[r.roster_id]||{n:0,trades:0})}))};
     L.me=L.all.find(r=>r.rid===L.myRid);
     state.L=L;state.openTeam=null;
     setStatus('Fetching market values (FantasyCalc)…');
     state.vals=await loadValues(L.sf?2:1);
-    setStatus(`${L.name} · week ${state.week??'?'} · ${new Date().toLocaleString()}${state.vals?'':' · FantasyCalc unreachable, values and value rules hidden'}${L.otherLeagues>0?` · ${L.otherLeagues} other league${L.otherLeagues>1?'s':''} ignored`:''}`);
+    setStatus(`${L.name} · week ${state.week??'?'} · ${new Date().toLocaleString()}${state.vals?'':' · FantasyCalc unreachable, values and value rules hidden'}${state.pickVals?'':' · pick values on default curve'}${L.otherLeagues>0?` · ${L.otherLeagues} other league${L.otherLeagues>1?'s':''} ignored`:''}`);
     renderAll();
   }catch(e){const m=e.message||String(e);setStatus(/fetch|network/i.test(m)&&!/Sleeper returned/.test(m)?'Couldn\'t reach api.sleeper.app. Check your connection and try again.':m,true);}
   finally{btn.disabled=false;}
@@ -359,8 +415,8 @@ function autoTier(wp,games,rank,teams){
 }
 function pastDeadline(L){return L.deadline!=null&&state.week!=null&&state.week>L.deadline;}
 function playerRow(pid,r){const p=state.players[pid];const isDef=/^[A-Z]{2,3}$/.test(pid);const v=state.vals?state.vals[pid]:null;
-  const e={pid,name:p?p[0]:(isDef?pid+' D/ST':'Unknown '+pid),pos:posOf(p?p[1]:(isDef?'DEF':'')),rawPos:p?p[1]:(isDef?'DEF':'?'),team:p?p[2]:(isDef?pid:''),age:p?p[3]:null,exp:p?p[4]:null,inj:p?p[5]:'',
-    value:v?v.v:null,rank:v?v.r:null,tp:v?v.tp:null,slot:r.starters.includes(pid)?'START':r.taxi.includes(pid)?'TAXI':r.reserve.includes(pid)?'IR':'BENCH'};
+  const e={kind:'player',id:pid,pid,name:p?p[0]:(isDef?pid+' D/ST':'Unknown '+pid),pos:posOf(p?p[1]:(isDef?'DEF':'')),rawPos:p?p[1]:(isDef?'DEF':'?'),team:p?p[2]:(isDef?pid:''),age:p?p[3]:null,exp:p?p[4]:null,inj:p?p[5]:'',
+    value:v?v.v:null,rank:v?v.r:null,tp:v?v.tp:null,slot:r.starters.includes(pid)?'START':r.taxi.includes(pid)?'TAXI':r.reserve.includes(pid)?'IR':'BENCH',owner:r};
   e.ra=RA(e.pos,e.age);e.adj=e.value!=null?e.value*e.ra:null;return e;}
 function pickLedger(L,rid){
   const S=state.season;const start=(L.status==='pre_draft'||L.status==='drafting')?S:S+1;
@@ -371,6 +427,10 @@ function pickLedger(L,rid){
       if(owner===rid){cell.own++;cell.detail.push(r.rid===rid?'own':'via '+r.name);}}}}
   return {seasons:[...seasons].sort(),start,rounds,out};
 }
+function picksOwned(L,rid,maxRound){const led=L.me.led||pickLedger(L,L.myRid);const out=[];const Y1=led.start;
+  for(const s of [Y1,Y1+1])for(let rd=1;rd<=Math.min(led.rounds,maxRound||4);rd++)for(const r of L.all){const tp=L.tradedPicks.find(p=>+p.season===s&&p.round===rd&&p.roster_id===r.rid);const owner=tp?tp.owner_id:r.rid;
+    if(owner===rid)out.push({kind:'pick',id:`P${s}-${rd}-${r.rid}`,year:s,round:rd,orig:r,own:r.rid===rid,name:`${s} ${ord(rd)}${r.rid===rid?'':' (via '+r.name+')'}`,pos:'PICK'});}
+  return out;}
 function compute(){
   const L=state.L;const hasVal=!!state.vals;
   for(const r of L.all){r.rows=r.players.map(pid=>playerRow(pid,r));r.total=hasVal?r.rows.reduce((a,x)=>a+(x.value||0),0):null;
@@ -378,42 +438,127 @@ function compute(){
     r.aging=r.rows.filter(x=>x.slot==='START'&&x.ra<=0.9&&(x.value||0)>=1200);
     r.young=r.rows.filter(x=>x.ra>1&&(x.value||0)>=2000);
     const led=pickLedger(L,r.rid);r.led=led;const s1=led.start,s2=s1+1;r.firsts=(led.out[s1]?led.out[s1][0].own:0)+(led.out[s2]?led.out[s2][0].own:0);r.firstsBase=(led.out[s1]?led.out[s1][0].base:0)+(led.out[s2]?led.out[s2][0].base:0);
-    r.ownNext1=!L.tradedPicks.some(p=>+p.season===s1&&p.round===1&&p.roster_id===r.rid);}
+    r.ownNext1=!L.tradedPicks.some(p=>+p.season===s1&&p.round===1&&p.roster_id===r.rid);
+    r.byPos={};for(const x of r.rows)if(SKILL.includes(x.pos)){(r.byPos[x.pos]=r.byPos[x.pos]||[]).push(x);}for(const p in r.byPos)r.byPos[p].sort((a,b)=>(b.value||0)-(a.value||0));
+    r.intel=intelFor(r);}
   if(hasVal){[...L.all].sort((a,b)=>b.total-a.total).forEach((r,i)=>r.rank=i+1);}else for(const r of L.all)r.rank=null;
   [...L.all].sort((a,b)=>b.fpts-a.fpts).forEach((r,i)=>r.pfRank=i+1);
-  for(const r of L.all)r.tier=autoTier(wpct(r.w,r.l),r.w+r.l,r.rank,L.teams);
+  [...L.all].sort((a,b)=>wpct(b.w,b.l)-wpct(a.w,a.l)||b.fpts-a.fpts).forEach((r,i)=>r.recRank=i+1);
+  for(const r of L.all){r.tier=autoTier(wpct(r.w,r.l),r.w+r.l,r.rank,L.teams);
+    const quiet=state.week!=null&&r.act.n===0;const outStarter=r.rows.some(x=>x.slot==='START'&&LONG_OUT.has(x.inj));
+    r.inactive=(r.intel&&r.intel.inactive)||(quiet&&outStarter);if(r.inactive&&r.rid!==L.myRid)r.tier='INACTIVE';
+    r.bubble=L.playoffTeams>0&&Math.abs(r.recRank-L.playoffTeams-0.5)<=1.5;}
+  // lineup needs: k-th required starter per position vs league median
+  const kOf=pos=>L.req[pos]+(pos==='QB'?L.req.SF:0);
+  const med={};for(const pos of SKILL){const k=kOf(pos);if(!k)continue;const vs=L.all.map(r=>((r.byPos[pos]||[])[k-1]||{}).value||0).sort((a,b)=>a-b);med[pos]=vs[Math.floor(vs.length/2)]||0;}
+  for(const r of L.all){r.holes=[];r.holeWhy={};r.holeInfo={};for(const pos of SKILL){const k=kOf(pos);if(!k)continue;const top=(r.byPos[pos]||[]).slice(0,k);const kth=(top[k-1]||{}).value||0;const hurt=top.find(x=>OUT_STATUS.has(x.inj));
+    if(hurt){r.holes.push(pos);r.holeInfo[pos]={kind:'hurt',name:hurt.name,status:hurt.inj};r.holeWhy[pos]=`${hurt.name} is ${hurt.inj}`;}
+    else if(top.length<k){r.holes.push(pos);r.holeInfo[pos]={kind:'short',k};r.holeWhy[pos]=`they don't have ${k} startable ${pos}s`;}
+    else if(kth<0.75*(med[pos]||0)){r.holes.push(pos);r.holeInfo[pos]={kind:'weak',name:top[k-1].name,value:kth,k,median:med[pos]};r.holeWhy[pos]=`${top[k-1].name} (BV ${fmt(kth)}) is their ${ord(k)} ${pos}, league median ${fmt(med[pos])}`;}}}
   const me=L.me;me.tier=state.tierOvr[L.id]||me.tier;me.ovr=!!state.tierOvr[L.id];
   const rostered=new Set();for(const r of L.all)for(const pid of r.players)rostered.add(pid);
-  return {L,me,hasVal,rostered};
+  return {L,me,hasVal,rostered,med};
+}
+
+/* ---------- pick pricing ---------- */
+function pickBase(year,round){const Y1=state.L.me.led.start;const k=`${year}-${round}`;if(state.pickVals&&state.pickVals[k])return state.pickVals[k];const curve={1:4200,2:1600,3:600,4:250};return Math.round((curve[round]||150)*(year<=Y1?1:0.9));}
+function slotProj(L,orig,year){const n=L.teams;const Y1=L.me.led.start;const rank=year===Y1?orig.recRank:(orig.rank||orig.recRank);const slot=n-rank+1;return {slot,label:slot<=Math.ceil(n/3)?'early':slot>Math.floor(2*n/3)?'late':'mid'};}
+function slotMult(round,label){if(round===1)return label==='early'?1.35:label==='late'?0.7:1;if(round===2)return label==='early'?1.2:label==='late'?0.8:1;return 1;}
+function market(a){if(a.kind==='pick'){const s=slotProj(state.L,a.orig,a.year);return pickBase(a.year,a.round)*slotMult(a.round,s.label);}return a.value||0;}
+function willLens(a){if(a.kind==='pick')return market(a)*1.10;return (a.value||0)*a.ra;}
+function theirLens(T,a,incoming){
+  if(a.kind==='pick'){const base=market(a);if(T.tier==='CONTEND')return base*(a.own?(a.year===state.L.me.led.start?0.75:0.65):0.9);if(T.tier==='FRINGE')return base*(a.year===state.L.me.led.start?0.9:0.85);return base*1.1;}
+  let f=1;
+  if(T.tier==='CONTEND'){if(incoming){if(T.holes.includes(a.pos))f*=1.15;if(OUT_STATUS.has(a.inj))f*=0.75;if(a.age!=null&&a.age<=23&&(a.value||0)<2500)f*=0.9;}else{if(a.slot!=='START'&&a.ra>1)f*=0.9;}}
+  else if(T.tier==='REBUILD'){f=a.ra;if(incoming&&a.ra<1)f*=0.9;}
+  else{f=1;if(incoming&&T.holes.includes(a.pos))f*=1.08;}
+  return (a.value||0)*f;}
+
+/* ---------- trade finder ---------- */
+function assetLabel(a){return a.kind==='pick'?a.name:`${a.name} (${a.pos}${a.age?' '+a.age:''})`;}
+function buildTrades(c){
+  const {L,me,hasVal}=c;if(!hasVal)return [];const pd=pastDeadline(L);const Y1=me.led.start,Y2=Y1+1;
+  const sells=me.rows.filter(x=>x.ra<=0.9&&(x.value||0)>=1200);
+  const holds=me.tier==='CONTEND'?[]:me.rows.filter(x=>x.ra===1&&(x.value||0)>=2000&&x.slot==='START');
+  const primary=[...sells,...holds];if(!primary.length)return [];
+  const sweet=[...me.rows.filter(x=>x.slot==='BENCH'&&x.ra<=1&&(x.value||0)>0&&(x.value||0)<800).sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,2),...picksOwned(L,me.rid,4).filter(p=>p.round>=3).slice(0,2)];
+  const offers=[];for(const p of primary){offers.push([p]);for(const s of sweet)offers.push([p,s]);}
+  const out=[];
+  for(const T of L.all){if(T.rid===me.rid||T.tier==='INACTIVE')continue;
+    let pool=[...picksOwned(L,T.rid,2),...T.rows.filter(x=>x.ra>1&&(x.value||0)>=1200&&!LONG_OUT.has(x.inj))];
+    if(T.tier!=='REBUILD')pool.push(...T.rows.filter(x=>x.slot!=='START'&&x.ra===1&&(x.value||0)>=1500));
+    const seen=new Set();pool=pool.filter(a=>!seen.has(a.id)&&seen.add(a.id)).sort((a,b)=>willLens(b)-willLens(a)).slice(0,10);
+    const asks=[];for(let i=0;i<pool.length;i++){asks.push([pool[i]]);for(let k=i+1;k<pool.length;k++)asks.push([pool[i],pool[k]]);}
+    const found=[];
+    for(const offer of offers){const wOut=offer.reduce((a,x)=>a+willLens(x),0),mOut=offer.reduce((a,x)=>a+market(x),0),tIn=offer.reduce((a,x)=>a+theirLens(T,x,true),0);
+      for(const ask of asks){const wIn=ask.reduce((a,x)=>a+willLens(x),0);if(wIn<1.05*wOut)continue;
+        const tOut=ask.reduce((a,x)=>a+theirLens(T,x,false),0);if(tIn<0.97*tOut)continue;
+        const mIn=ask.reduce((a,x)=>a+market(x),0);
+        if(offer.length===2&&ask.length===1){const best=[...offer,...ask].sort((a,b)=>market(b)-market(a))[0];const earlyPick=ask[0].kind==='pick'&&ask[0].round===1&&slotProj(L,ask[0].orig,ask[0].year).slot<=5;if(offer.includes(best)&&!earlyPick)continue;}
+        const score=(wIn-wOut)+0.5*(tIn-tOut)-(offer.length+ask.length-2)*150;
+        found.push({T,offer,ask,wOut,wIn,mOut,mIn,tOut,tIn,score});}}
+    found.sort((a,b)=>b.score-a.score);const usedOffer=new Set();
+    for(const f of found){const key=f.offer[0].id;if(usedOffer.has(key))continue;usedOffer.add(key);out.push(f);if(usedOffer.size>=2)break;}
+  }
+  out.sort((a,b)=>b.score-a.score);
+  const perAsset={},kept=[];for(const f of out){const k=f.offer[0].id;perAsset[k]=(perAsset[k]||0)+1;if(perAsset[k]>3)continue;kept.push(f);if(kept.length>=10)break;}
+  return kept.map(f=>decorate(f,c,pd));
+}
+function decorate(f,c,pd){const {L,me}=c;const T=f.T;const main=f.offer[0];const asks=f.ask;const Y1=me.led.start;
+  const hole=T.holes.includes(main.pos)?T.holeWhy[main.pos]:null;
+  const pickAsk=asks.find(a=>a.kind==='pick');const proj=pickAsk?slotProj(L,pickAsk.orig,pickAsk.year):null;
+  let why;
+  if(hole)why=`${T.name} has a ${main.pos} hole: ${hole}. ${main.name} starts for them this week.`;
+  else if(T.tier==='CONTEND')why=`${T.name} is ${rec(T)}${T.bubble?' and on the playoff bubble':''}; ${main.name} is production now${pickAsk?`, and they expect ${pickAsk.own?'their own':'that'} ${pickAsk.year} ${ord(pickAsk.round)} to land ${proj.label} (we project slot ${proj.slot})`:''}.`;
+  else if(T.tier==='FRINGE')why=`${T.name} is ${rec(T)} and one piece from the mix; ${main.name} is that piece and the ask fits your window better than theirs.`;
+  else why=`${T.name} is rebuilding too, so this only works because the ask is overpriced on the age curve and ${main.name} is underpriced by them.`;
+  const giveTxt=f.offer.map(assetLabel).join(' + '),getTxt=asks.map(assetLabel).join(' + ');
+  const hi=T.holeInfo[main.pos];
+  const open=hi?(hi.kind==='hurt'?`${hi.name} is ${hi.status==='IR'?'on IR':hi.status.toLowerCase()} and your ${main.pos} spot needs a body`:hi.kind==='short'?`you're short a ${main.pos}`:`${hi.name} is your ${ord(hi.k)} ${main.pos} right now`):T.tier==='CONTEND'?`you're ${rec(T)} and ${main.name} plugs straight in`:`${main.name} gets you over the hump`;
+  const pitch=`yo — ${open}. ${f.offer.map(a=>a.name).join(' + ')} for ${asks.map(a=>a.kind==='pick'?`your ${a.year} ${ord(a.round)}`:a.name).join(' + ')}?\n${pickAsk?'you get a starter for the run, I take the lottery ticket. ':'you get the win-now piece, I get the timeline. '}works for both of us`;
+  const sortedAsk=[...asks].sort((a,b)=>willLens(b)-willLens(a));
+  let walk;
+  if(asks.length===2){const w1=willLens(sortedAsk[0]);walk=w1>=1.05*f.wOut?`Floor: ${giveTxt} for ${assetLabel(sortedAsk[0])} straight up (still ${pct(w1,f.wOut)} for you). If they want to keep ${sortedAsk[1].name}, fine.`:`Floor is this exact ask; dropping ${assetLabel(sortedAsk[1])} puts it under your +5% bar. Expect a counter that swaps the pick for a 2nd: no.`;}
+  else walk=f.offer.length===2?`If they balk, pull ${assetLabel(f.offer[1])} first; it isn't what makes the deal. Floor: ${assetLabel(main)} for ${getTxt}.`:`This is the floor. The usual counter is a round later on the pick or a swap to an older player: both are a no.`;
+  const approach=T.intel?`${T.intel.who}: ${T.intel.approach}`:(T.tier==='CONTEND'?'Contender: lead with the player, ask for the pick, and name the deadline.':'Lead with what they get.');
+  return {...f,why,pitch,walk,approach,giveTxt,getTxt,hole};
 }
 
 /* ---------- recommendations ---------- */
 function trendTxt(x){return x.tp!=null&&Math.abs(x.tp)>=0.03?` · ${x.tp>0?'▲':'▼'}${Math.round(Math.abs(x.tp)*100)}% 30d`:'';}
 function buildRecs(c){
-  const {L,me,hasVal,rostered}=c;const recs=[];const pd=pastDeadline(L);const tier=me.tier;const Y1=state.season+1,Y2=state.season+2;
-  const others=L.all.filter(r=>r.rid!==me.rid);
+  const {L,me,hasVal,rostered,med}=c;const recs=[];const pd=pastDeadline(L);const tier=me.tier;const Y1=me.led.start,Y2=Y1+1;
+  const others=L.all.filter(r=>r.rid!==me.rid&&r.tier!=='INACTIVE');
   const contenders=others.filter(r=>r.tier==='CONTEND').sort((a,b)=>wpct(b.w,b.l)-wpct(a.w,a.l));
   const rebuilders=others.filter(r=>r.tier==='REBUILD').sort((a,b)=>wpct(a.w,a.l)-wpct(b.w,b.l));
   const who=r=>`${r.name} (${rec(r)}${r.ownNext1?`, holds ${Y1} 1st`:''})`;
   const faabLeft=L.faab?L.budget-me.faabUsed:null;
   // LINEUP
   for(const x of me.rows)if(x.slot==='START'&&OUT_STATUS.has(x.inj))recs.push({type:'LINEUP',pri:0,sortv:x.value||0,head:`Fix lineup: ${x.name} is ${x.inj}`,num:`${x.pos} · ${x.team||'FA'} · slot START`,why:`He's in your starting lineup and listed ${x.inj}. Swap him before kickoff.`,rule:'Starter carries an Out / IR / Doubtful / PUP / Suspended tag',conf:'HIGH'});
-  // SELL
+  // SELL: age curve
   if(hasVal&&tier!=='CONTEND')for(const x of me.rows){if(x.slot!=='START'||x.ra>0.9||(x.value||0)<1200)continue;
-    const to=contenders.slice(0,2).map(who).join(', ');
+    const needers=contenders.filter(r=>r.holes.includes(x.pos));const to=(needers.length?needers:contenders).slice(0,2).map(who).join(', ');
     recs.push({type:'SELL',pri:pd?3:1,sortv:x.value,head:`Sell ${x.name}`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)} · RA ${x.ra.toFixed(2)} → adj ${fmt(x.adj)}${trendTxt(x)}`,
-      why:`${tier==='REBUILD'?'You\'re rebuilding':'You\'re on the fringe'} at ${rec(me)}${me.rank?`, roster #${me.rank}/${L.teams} by value`:''}. A ${x.age}-year-old ${x.pos} is worth ${Math.round((1-x.ra)*100)}% less to your ${Y1}–${Y2} window than the market pays today. ${to?`Shop him to ${to}. Ask for a 1st first; take a ${Y2} 1st over a ${Y1} 1st at equal price.`:'No clear contender yet; wait for one to separate.'}${pd?' Deadline has passed, so this is an offseason move.':''}`,
+      why:`${tier==='REBUILD'?'You\'re rebuilding':'You\'re on the fringe'} at ${rec(me)}${me.rank?`, roster #${me.rank}/${L.teams} by value`:''}. A ${x.age}-year-old ${x.pos} is worth ${Math.round((1-x.ra)*100)}% less to your ${Y1}–${Y2} window than the market pays today. ${to?`${needers.length?`Contenders with a ${x.pos} hole: `:'Shop him to '}${to}. Ask for a 1st first; take a ${Y2} 1st over a ${Y1} 1st at equal price.`:'No clear contender yet; wait for one to separate.'}${pd?' Deadline has passed, so this is an offseason move.':''}`,
       rule:`Starter with RA ≤ 0.90 and BV ≥ 1,200 while ${tier.toLowerCase()}ing`,conf:x.ra<=0.75?'HIGH':'MED'});}
+  // SELL: momentum
+  if(hasVal)for(const x of me.rows){if(x.tp==null||x.tp<0.2||x.ra>1||(x.value||0)<1500)continue;if(x.ra<=0.9&&x.slot==='START'&&tier!=='CONTEND')continue;
+    recs.push({type:'SELL',pri:2,sortv:x.value,head:`Sell high: ${x.name} is up ${Math.round(x.tp*100)}% in 30 days`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)} · RA ${x.ra.toFixed(2)}`,
+      why:`A 30-day spike on a player at or past the age curve is the market paying for recent box scores. It rarely holds through the offseason. Ask for a young player who's down this month, or a ${Y2} pick.`,rule:'30-day trend ≥ +20% on a player with RA ≤ 1.00 and BV ≥ 1,500',conf:'MED'});}
   // BUY production (contending)
   if(hasVal&&tier==='CONTEND'&&!pd){const cands=[];for(const r of rebuilders)for(const x of r.rows)if(x.slot==='START'&&x.ra<=0.9&&(x.value||0)>=1500)cands.push({x,r});
     cands.sort((a,b)=>b.x.value-a.x.value).slice(0,3).forEach(({x,r})=>recs.push({type:'BUY',pri:2,sortv:x.value,head:`Buy ${x.name} from ${r.name}`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)} · RA ${x.ra.toFixed(2)}${trendTxt(x)}`,
       why:`You're contending at ${rec(me)}; ${r.name} is ${rec(r)} and should be selling age. Pay with ${Y1}+ picks or sub-25 depth, not your starters.`,rule:'Contending; aging starter (RA ≤ 0.90, BV ≥ 1,500) on a rebuilding roster',conf:'MED'}));}
-  // BUY LOW: young, falling, on someone else's roster
+  // BUY LOW: young, falling
   if(hasVal){const cands=[],seen=new Set();for(const r of others)for(const x of r.rows){if(seen.has(x.pid)||x.ra<1.05||x.tp==null||x.tp>-0.12||(x.value||0)<800)continue;seen.add(x.pid);cands.push({x,r});}
     cands.sort((a,b)=>b.x.value-a.x.value).slice(0,5).forEach(({x,r})=>recs.push({type:'BUY',pri:2,sortv:x.value,head:`Buy low: ${x.name} from ${r.name}`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)} · ▼${Math.round(-x.tp*100)}% 30d${x.inj?' · '+x.inj:''}${x.slot!=='START'?' · on their '+x.slot.toLowerCase():''}`,
       why:`${x.inj?'Injured, and d':'D'}own ${Math.round(-x.tp*100)}% in 30 days with no age reason, which is where the mandate says to buy. ${r.name} is ${rec(r)} and ${r.tier==='CONTEND'?'contending, so offer a producing vet rather than picks':r.tier==='REBUILD'?'also rebuilding, so this costs real value; only move if your read on him is better than the market\'s':'in between; a 2nd-round pick is the opening bid'}.`,
       rule:'Core-age player (RA 1.05), BV ≥ 800, 30-day trend ≤ −12%, on another roster',conf:'MED'}));}
-  // PICKS
+  // BUY: injured young
+  if(hasVal){const cands=[];for(const r of others)for(const x of r.rows){if(x.ra<1.05||!LONG_OUT.has(x.inj)||(x.value||0)<1500)continue;cands.push({x,r});}
+    cands.sort((a,b)=>b.x.value-a.x.value).slice(0,3).forEach(({x,r})=>recs.push({type:'BUY',pri:2,sortv:x.value-1,head:`Buy the injury: ${x.name} (${x.inj}) from ${r.name}`,num:`${x.pos} · age ${x.age} · BV ${fmt(x.value)}${trendTxt(x)}${r.tier==='CONTEND'?' · owner contending':''}`,
+      why:`A long-term injury on a sub-25 player is a buying window, not a discount${x.pos==='RB'&&x.age>=25?' (unless it\'s a repeat soft-tissue or ACL)':''}. ${r.tier==='CONTEND'?`${r.name} is ${rec(r)} and can't wait on him; offer a healthy vet at his position.`:`${r.name} is ${rec(r)}; a ${Y2} 2nd plus depth is the opener.`}`,rule:'Core-age player (RA 1.05), BV ≥ 1,500, on IR/Out/PUP, on another roster',conf:'MED'}));}
+  // PICKS: my inventory
   const net=me.firsts-me.firstsBase;
   if(tier==='REBUILD'&&net<=0){const ask=contenders.filter(r=>r.ownNext1).slice(0,3).map(r=>`${r.name} (${rec(r)})`).join(', ');
     recs.push({type:'PICKS',pri:2,sortv:1000-net*100,head:`Acquire ${Y1}–${Y2} 1sts`,num:`1sts held: ${me.firsts} of ${me.firstsBase} baseline (net ${net>0?'+':''}${net}) · ${rec(me)}${me.rank?` · roster #${me.rank}/${L.teams}`:''}`,
@@ -421,6 +566,11 @@ function buildRecs(c){
   if(tier==='CONTEND'&&net>=1&&!pd){const sellTo=rebuilders.slice(0,2).map(r=>`${r.name} (${rec(r)})`).join(', ');
     recs.push({type:'PICKS',pri:2,sortv:net*100,head:`Spend ${net} surplus 1st${net>1?'s':''}`,num:`1sts held: ${me.firsts} of ${me.firstsBase} baseline (net +${net}) · ${rec(me)}${L.deadline?` · deadline wk ${L.deadline}`:''}`,
       why:`Surplus picks on a contender are idle capital. Convert the extra 1st into a starter from ${sellTo||'a rebuilding team'} before the deadline; your own pick projects late anyway.`,rule:'Contending with ≥ 1 surplus 1st over the next two drafts',conf:'MED'});}
+  // PICKS: buy 1sts from bad, old teams that still hold them
+  if(hasVal){const medAge=(()=>{const a=L.all.filter(r=>r.avgAge!=null).map(r=>r.avgAge).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;})();
+    const targets=others.filter(r=>wpct(r.w,r.l)<=0.45&&r.ownNext1&&(medAge==null||(r.avgAge!=null&&r.avgAge>medAge))).sort((a,b)=>wpct(a.w,a.l)-wpct(b.w,b.l)).slice(0,3);
+    for(const r of targets){const s=slotProj(L,r,Y1);recs.push({type:'PICKS',pri:2,sortv:500-s.slot,head:`Buy ${r.name}'s ${Y1} 1st (projects slot ${s.slot})`,num:`${rec(r)} · starter age ${r.avgAge!=null?r.avgAge.toFixed(1):'?'} vs league ${medAge!=null?medAge.toFixed(1):'?'} · market ${fmt(pickBase(Y1,1))} · your lens ${fmt(pickBase(Y1,1)*slotMult(1,s.label)*1.1)}`,
+      why:`Bad record, old roster, still holding their own 1st. The market prices it as a generic 1st; you price it as slot ${s.slot}. ${r.tier==='CONTEND'||r.tier==='FRINGE'?'They still think they\'re in it, which is exactly when to ask.':'They know they\'re bad; offer a producing vet so it reads as them trying, not tanking.'}`,rule:'Team ≤ .450 with starter age above league median, own next 1st in hand',conf:'MED'});}}
   // WAIVER radar
   if(state.trending.length){const fa=state.trending.map(t=>({pid:t.player_id,n:t.count})).filter(t=>!rostered.has(t.pid)).map(t=>{const p=state.players[t.pid];if(!p)return null;const pos=posOf(p[1]);if(!SKILL.includes(pos))return null;const v=state.vals?state.vals[t.pid]:null;return {pid:t.pid,n:t.n,name:p[0],pos,team:p[2],age:p[3],exp:p[4],inj:p[5],value:v?v.v:null,young:RA(pos,p[3])>=1.05||(p[4]!=null&&p[4]<=2)};}).filter(Boolean).slice(0,6);
     if(fa.length){const bid=faabLeft!=null?` Spec-stash bid: $${Math.max(1,Math.round(faabLeft*0.05))}–${Math.max(1,Math.round(faabLeft*0.10))} (5–10% of your $${faabLeft} left); a clear-path breakout goes to $${Math.round(faabLeft*0.25)}. Bid odd numbers.`:(me.waiverPos!=null?` You hold waiver priority #${me.waiverPos}; only burn it on a clear-path breakout.`:'');
@@ -430,6 +580,14 @@ function buildRecs(c){
   if(L.taxiSlots>me.taxi.length){const open=L.taxiSlots-me.taxi.length;const rookies=me.rows.filter(x=>x.slot==='BENCH'&&x.exp===0).sort((a,b)=>(b.value||0)-(a.value||0));
     if(rookies.length)recs.push({type:'TAXI',pri:2,sortv:open,head:`${open} open taxi slot${open>1?'s':''}`,num:`Rookies on bench: ${rookies.slice(0,4).map(x=>`${x.name} (${x.pos}${x.value?', '+fmt(x.value):''})`).join(', ')}`,
       why:`A taxi slot is a free roster spot. Move a rookie down and use the bench spot for a trending stash. Check the taxi deadline first; many leagues lock after week 1.`,rule:'taxi_slots > players on taxi, and a years_exp = 0 player sits on the bench',conf:'HIGH'});}
+  // WATCH: desperate buyers
+  for(const r of contenders){if(!r.holes.length)continue;const mine=me.rows.filter(x=>r.holes.includes(x.pos)&&x.slot==='START'&&x.ra<=1&&(x.value||0)>=1200);
+    recs.push({type:'WATCH',pri:pd?3:1,sortv:r.recRank,head:`${r.name} needs ${r.holes.join(', ')} now`,num:`${rec(r)}${r.bubble?' · playoff bubble':''} · ${r.holes.map(p=>r.holeWhy[p]).join(' · ')}${r.ownNext1?` · holds ${Y1} 1st`:''}`,
+      why:`${r.intel?`${r.intel.who}. ${r.intel.note} `:''}${mine.length?`You have what they need: ${mine.map(x=>x.name).join(', ')}. See trade ideas.`:'You don\'t have the position to sell them; a 2-for-1 of depth could still work.'}${r.bubble?' Bubble teams pay the most in the two weeks before the deadline.':''}`,rule:'Contender with a lineup hole (required starter < 75% of median, or out)',conf:'HIGH'});}
+  // WATCH: inactive teams with stuck assets
+  for(const r of L.all){if(r.rid===me.rid||r.tier!=='INACTIVE')continue;const stuck=r.rows.filter(x=>(x.value||0)>=1500).sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,4);const outS=r.rows.filter(x=>x.slot==='START'&&LONG_OUT.has(x.inj));
+    recs.push({type:'WATCH',pri:3,sortv:0,head:`${r.name} looks inactive`,num:`${rec(r)} · ${r.act.n} transactions in 3 weeks${outS.length?` · starting ${outS.map(x=>x.name+' ('+x.inj+')').join(', ')}`:''}`,
+      why:`${r.intel&&r.intel.inactive?`${r.intel.who}: known inactive. `:''}Stuck assets on a dead roster: ${stuck.map(x=>x.name).join(', ')||'none of note'}. Don't send offers; do watch for forced cuts to fix an illegal lineup, and raise it with the commissioner if it affects the standings.`,rule:'Known inactive, or zero transactions in 3 weeks while starting an IR/Out player',conf:'MED'});}
   // CUT
   if(hasVal){const dead=me.rows.filter(x=>x.slot==='BENCH'&&SKILL.includes(x.pos)&&(x.value==null||x.value<150)&&((x.age!=null&&x.age>=27)||(x.exp!=null&&x.exp>=3))).sort((a,b)=>(a.value||0)-(b.value||0));
     if(dead.length)recs.push({type:'CUT',pri:3,sortv:dead.length,head:`${dead.length} dead bench spot${dead.length>1?'s':''}`,num:dead.slice(0,4).map(x=>`${x.name} (${x.pos} ${x.age??'?'}, BV ${x.value==null?'unranked':fmt(x.value)})`).join(' · '),
@@ -446,13 +604,29 @@ function renderRecs(c){
   const pd=pastDeadline(c.L);
   $('#recNote').textContent=`${recs.length} action${recs.length===1?'':'s'} · week ${state.week??'?'} · window ${c.me.tier}${c.me.ovr?' (override)':''} · ${pd?'trade deadline passed':c.L.deadline?`deadline wk ${c.L.deadline}`:'no deadline set'}`;
 }
+function renderTrades(c){
+  const trades=state.trades=buildTrades(c);const el=$('#trades');const pd=pastDeadline(c.L);
+  $('#tradeNote').textContent=trades.length?`${trades.length} idea${trades.length===1?'':'s'} · ${pd?'deadline passed: send these in the offseason window':'ranked by your gain'}`:'';
+  if(!trades.length){el.innerHTML=`<div class="trade"><p>${c.hasVal?(c.me.tier==='CONTEND'?'You\'re set to Contend, so the finder only offers your age-curve sells, and none clear both lenses right now.':'No offer clears both bars right now: +5% for you on the age curve and roughly fair through the other side\'s lens. Loosen it by selling into a hole the week a starter goes down.'):'FantasyCalc values didn\'t load; the finder needs prices.'}</p></div>`;return;}
+  el.innerHTML=trades.map((t,i)=>`<div class="trade" data-i="${i}">
+    <div class="who"><span class="nm">${esc(t.T.name)}</span><span class="tier ro ${t.T.tier}">${t.T.tier}</span>${t.T.bubble?'<span class="tag hot">BUBBLE</span>':''}${t.hole?`<span class="tag hot">NEEDS ${esc(t.offer[0].pos)}</span>`:''}<span class="edge">${pct(t.wIn,t.wOut)} for you</span></div>
+    <div class="sides"><div class="side"><span class="lbl">You give</span>${t.offer.map(a=>`<span class="asset"><b class="pos" data-pos="${esc(a.pos)}">${esc(a.pos)}</b>${esc(a.name)}<span class="pmeta">${a.kind==='pick'?'':`${a.age??'?'} · BV ${fmt(a.value)} · RA ${a.ra.toFixed(2)}`}</span></span>`).join('')}</div>
+    <div class="side"><span class="lbl">You get</span>${t.ask.map(a=>`<span class="asset"><b class="pos" data-pos="${esc(a.pos)}">${esc(a.pos)}</b>${esc(a.name)}<span class="pmeta">${a.kind==='pick'?`proj slot ${slotProj(c.L,a.orig,a.year).slot} · mkt ${fmt(market(a))}`:`${a.age??'?'} · BV ${fmt(a.value)} · RA ${a.ra.toFixed(2)}${a.slot!=='START'?' · their '+a.slot.toLowerCase():''}`}</span></span>`).join('')}</div></div>
+    <div class="deltas"><span>Market: <b>${fmt(t.mOut)} → ${fmt(t.mIn)}</b> (${pct(t.mIn,t.mOut)})</span><span>Your lens: <b>${fmt(t.wOut)} → ${fmt(t.wIn)}</b> (${pct(t.wIn,t.wOut)})</span><span>Their lens: <b>${fmt(t.tOut)} → ${fmt(t.tIn)}</b> (${pct(t.tIn,t.tOut)})</span><span>Size: <b>${fmt(Math.max(t.mOut,t.mIn))}</b> BV</span></div>
+    <p><span class="k">Why they say yes</span>${esc(t.why)}</p>
+    <div class="pitch"><span class="k">Pitch</span>${esc(t.pitch)}<button type="button" class="btn xs copy-pitch" data-i="${i}">Copy</button></div>
+    <p><span class="k">Walk-away</span>${esc(t.walk)}</p>
+    <p class="approach"><span class="k">Approach</span>${esc(t.approach)}</p></div>`).join('');
+}
 function recsMarkdown(){const show=(state.recs||[]).filter(r=>state.recFilter.has(r.type));
   const lines=[`## ${state.L.me.name} · ${state.L.name} · ${state.season} wk ${state.week??'?'} · ${state.L.me.tier}`,''];
   for(const r of show)lines.push(`- **${r.type}** · ${r.head} · ${r.conf}`,`  - ${r.num}`,`  - ${r.why}`);return lines.join('\n');}
+function tradesMarkdown(){const lines=[`## Trade ideas · ${state.L.me.name} · wk ${state.week??'?'}`,''];
+  for(const t of state.trades||[])lines.push(`### ${t.T.name} (${t.T.tier}, ${rec(t.T)})`,`- Offer: ${t.giveTxt} → ${t.getTxt}`,`- Will's delta: market ${fmt(t.mOut)}→${fmt(t.mIn)} (${pct(t.mIn,t.mOut)}) · adj ${fmt(t.wOut)}→${fmt(t.wIn)} (${pct(t.wIn,t.wOut)})`,`- Their delta: ${fmt(t.tOut)}→${fmt(t.tIn)} (${pct(t.tIn,t.tOut)})`,`- Why they say yes: ${t.why}`,`- Pitch: ${t.pitch.replace(/\n/g,' / ')}`,`- Walk-away: ${t.walk}`,`- Approach: ${t.approach}`,'');return lines.join('\n');}
 
 /* ---------- render ---------- */
-function renderAll(){const has=!!state.L;$('#emptySec').hidden=has;for(const id of ['tilesSec','recsSec','rosterSec','marketSec','picksSec'])$('#'+id).hidden=!has;if(has)renderDerived();}
-function renderDerived(){const c=compute();renderHeader(c);renderTiles(c);renderRecs(c);renderRoster(c);renderMarket(c);renderPicks(c);}
+function renderAll(){const has=!!state.L;$('#emptySec').hidden=has;for(const id of ['tilesSec','recsSec','tradesSec','rosterSec','marketSec','picksSec'])$('#'+id).hidden=!has;if(has)renderDerived();}
+function renderDerived(){const c=compute();renderHeader(c);renderTiles(c);renderRecs(c);renderTrades(c);renderRoster(c);renderMarket(c);renderPicks(c);}
 
 function renderHeader(c){const {L,me}=c;
   $('#teamName').textContent=me.name;$('#eyebrow').textContent=`Sleeper · ${L.name} · ${state.season}`;
@@ -464,7 +638,7 @@ function renderHeader(c){const {L,me}=c;
 }
 function renderTiles(c){const {L,me,hasVal}=c;
   const ages=L.all.filter(r=>r.avgAge!=null).map(r=>r.avgAge).sort((a,b)=>a-b);const medAge=ages.length?ages[Math.floor(ages.length/2)]:null;
-  const net=me.firsts-me.firstsBase;const pd=pastDeadline(L);const Y1=state.season+1;
+  const net=me.firsts-me.firstsBase;const pd=pastDeadline(L);const Y1=me.led.start;
   const tiles=[
     ['Record',`${me.w}-${me.l}${me.t?'-'+me.t:''}`,`${fmt(me.fpts)} PF · #${me.pfRank} of ${L.teams} in scoring`],
     ['Roster value',hasVal?`#${me.rank}<small>/${L.teams}</small>`:'—',hasVal?`${fmt(me.total)} BV · ${L.sf?'SF':'1QB'} FantasyCalc`:'FantasyCalc unavailable'],
@@ -498,20 +672,22 @@ function renderRoster(c){const {me,hasVal}=c;const list=filteredRows(c);const ma
 function renderMarket(c){const {L,me,hasVal}=c;const max=Math.max(1,...L.all.map(r=>r.total||0));
   const rows=[...L.all].sort((a,b)=>(hasVal?(a.rank-b.rank):(wpct(b.w,b.l)-wpct(a.w,a.l))));
   const html=[];
-  for(const r of rows){const isMe=r.rid===me.rid;const open=state.openTeam===r.rid;
+  for(const r of rows){const isMe=r.rid===me.rid;const open=state.openTeam===r.rid;const tier=isMe?me.tier:r.tier;
     html.push(`<tr class="x${isMe?' me':''}${open?' open':''}" data-rid="${r.rid}" tabindex="0">
-      <td><span class="pname">${esc(r.name)}</span>${isMe?' <span class="pmeta">you</span>':''}<br><span class="pmeta">${esc(r.handle||'')}</span></td>
-      <td class="num">${rec(r)}</td><td class="num">${fmt(r.fpts)}</td>
+      <td><span class="pname">${esc(r.name)}</span>${isMe?' <span class="pmeta">you</span>':r.intel?` <span class="pmeta">${esc(r.intel.who)}</span>`:''}<br><span class="pmeta">${esc(r.handle||'')}${r.intel&&r.intel.style?' · '+esc(r.intel.style):''}</span></td>
+      <td class="num">${rec(r)}${r.bubble&&!isMe?'<br><span class="pmeta">bubble</span>':''}</td><td class="num">${fmt(r.fpts)}</td>
       <td>${hasVal?`<div class="vbar"><div class="bar"><i style="width:${(r.total/max*100).toFixed(1)}%"></i></div><span class="mono">#${r.rank} · ${fmt(r.total)}</span></div>`:'—'}</td>
       <td class="num">${r.avgAge!=null?r.avgAge.toFixed(1):'—'}</td>
-      <td><span class="tier ro ${isMe?me.tier:r.tier}">${isMe?me.tier:r.tier}</span></td>
+      <td><span class="tier ro ${tier}">${tier}</span></td>
+      <td>${r.holes.length?r.holes.map(p=>`<span class="need" title="${esc(r.holeWhy[p])}">${p}</span>`).join(''):'<span class="pmeta">—</span>'}</td>
+      <td class="num" title="Completed transactions, last 3 weeks (trades)">${state.week!=null?`${r.act.n}${r.act.trades?` <span class="pmeta">(${r.act.trades})</span>`:''}`:'—'}</td>
       <td class="num" title="${esc(r.aging.map(x=>x.name).join(', '))}">${r.aging.length}</td>
       <td class="num" title="${esc(r.young.map(x=>x.name).join(', '))}">${r.young.length}</td>
       <td class="num" title="${r.ownNext1?'Holds own next 1st':'Traded own next 1st'}">${r.firsts}<span class="pmeta"> /${r.firstsBase}</span></td>
       <td class="num">${L.faab?'$'+(L.budget-r.faabUsed):(r.waiverPos!=null?'#'+r.waiverPos:'—')}</td></tr>`);
     if(open){const top=[...r.rows].sort((a,b)=>(b.value||0)-(a.value||0));
       const picks=r.led.seasons.map(s=>`${s}: ${r.led.out[s].map((cell,i)=>cell.own?`R${i+1}×${cell.own}`:null).filter(Boolean).join(' ')||'none'}`).join(' · ');
-      html.push(`<tr class="detail"><td colspan="10"><div class="mini">${top.map(x=>`<span><b class="pos" data-pos="${esc(x.pos)}">${esc(x.pos==='IDP'?x.rawPos:x.pos)}</b>${esc(x.name)}<span class="pmeta">${x.age??'?'}${hasVal?' · '+fmt(x.value):''}${x.slot!=='BENCH'?' · '+x.slot:''}</span></span>`).join('')}</div><div class="pmeta" style="margin-top:8px">Picks owned — ${esc(picks)}</div></td></tr>`);}
+      html.push(`<tr class="detail"><td colspan="12">${r.intel?`<div class="pmeta" style="margin-bottom:8px">${esc(r.intel.who)} · ${esc(r.intel.note)} Approach: ${esc(r.intel.approach)}</div>`:''}<div class="mini">${top.map(x=>`<span><b class="pos" data-pos="${esc(x.pos)}">${esc(x.pos==='IDP'?x.rawPos:x.pos)}</b>${esc(x.name)}<span class="pmeta">${x.age??'?'}${hasVal?' · '+fmt(x.value):''}${x.slot!=='BENCH'?' · '+x.slot:''}${x.inj?' · '+esc(x.inj):''}</span></span>`).join('')}</div><div class="pmeta" style="margin-top:8px">Picks owned — ${esc(picks)}</div></td></tr>`);}
   }
   $('#mktBody').innerHTML=html.join('');
 }
@@ -539,8 +715,10 @@ $('#recChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 $('#tbl').addEventListener('click',e=>{const th=e.target.closest('thead th');if(!th)return;const k=th.dataset.k;if(state.sort.key===k)state.sort.dir*=-1;else{state.sort.key=k;state.sort.dir=(k==='name'||k==='pos'||k==='age'||k==='slot')?1:-1;}renderRoster(compute());});
 $('#mkt').addEventListener('click',e=>{const tr=e.target.closest('tr.x');if(!tr)return;const rid=+tr.dataset.rid;state.openTeam=state.openTeam===rid?null:rid;renderMarket(compute());});
 $('#mkt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('x')){e.preventDefault();e.target.click();}});
+$('#trades').addEventListener('click',e=>{const b=e.target.closest('.copy-pitch');if(!b)return;const t=state.trades[+b.dataset.i];if(t)copyText(t.pitch,b,'Copy');});
 $('#copyBtn').addEventListener('click',copyTSV);
 $('#copyRecs').addEventListener('click',()=>copyText(recsMarkdown(),$('#copyRecs'),'Copy recs (Markdown)'));
+$('#copyTrades').addEventListener('click',()=>copyText(tradesMarkdown(),$('#copyTrades'),'Copy trades (Markdown)'));
 
 (async function init(){
   let saved='';try{saved=localStorage.getItem('xb_user')||'';}catch(e){}
